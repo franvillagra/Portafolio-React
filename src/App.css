@@ -1,5 +1,5 @@
-/* Minimal overrides */
-#root, .App {
-  background-color: var(--bg);
+#root,
+.App {
   min-height: 100vh;
+  background: #fff;
 }

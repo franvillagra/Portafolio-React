@@ -1,80 +1,76 @@
-import { useInView } from '../hooks/useInView';
+import { useMemo, useState } from 'react';
+import useInView from '../hooks/useInView';
 import { projects } from '../data/portfolioData';
 
-function ProjectCard({ project, index }) {
-  const [ref, inView] = useInView(0.08);
-
-  return (
-    <div
-      ref={ref}
-      className={`reveal ${inView ? 'visible' : ''}`}
-      style={{ transitionDelay: `${index * 80}ms` }}
-    >
-      <div className="card" style={{ padding: 0, overflow: 'hidden', height: '100%', display: 'flex', flexDirection: 'column' }}>
-        {/* Image */}
-        <div style={{ position: 'relative', height: 190, overflow: 'hidden', background: 'var(--surface)', flexShrink: 0 }}>
-          {project.image ? (
-            <img
-              src={project.image}
-              alt={project.title}
-              style={{ width: '100%', height: '100%', objectFit: 'contain', objectPosition: 'center', transition: 'transform 0.4s ease', padding: 20 }}
-              onMouseEnter={e => e.target.style.transform = 'scale(1.05)'}
-              onMouseLeave={e => e.target.style.transform = 'scale(1)'}
-            />
-          ) : (
-            <div style={{ width: '100%', height: '100%', display: 'flex', alignItems: 'center', justifyContent: 'center', background: 'var(--surface)' }}>
-              <svg width="40" height="40" fill="none" stroke="var(--border-hi)" viewBox="0 0 24 24">
-                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1} d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z" />
-              </svg>
-            </div>
-          )}
-          {/* Company chip */}
-          <div style={{
-            position: 'absolute', bottom: 12, left: 14,
-            background: 'rgba(255,248,238,0.88)', backdropFilter: 'blur(8px)',
-            border: '1px solid var(--border)', borderRadius: 100,
-            padding: '4px 11px', fontSize: '0.7rem', fontWeight: 600, color: 'var(--text-2)',
-          }}>
-            {project.company}
-          </div>
-        </div>
-
-        {/* Body */}
-        <div style={{ padding: '20px 22px 22px', flex: 1, display: 'flex', flexDirection: 'column' }}>
-          <h3 style={{ fontSize: '0.98rem', fontWeight: 700, color: 'var(--text-1)', marginBottom: 8 }}>
-            {project.title}
-          </h3>
-          <p style={{ fontSize: '0.84rem', color: 'var(--text-2)', lineHeight: 1.7, marginBottom: 16, flex: 1 }}>
-            {project.description}
-          </p>
-          <div style={{ display: 'flex', flexWrap: 'wrap', gap: 6 }}>
-            {project.tech.map(t => (
-              <span key={t} className="badge" style={{ fontSize: '0.7rem' }}>{t}</span>
-            ))}
-          </div>
-        </div>
-      </div>
-    </div>
-  );
-}
-
 export default function Projects() {
-  const [ref, inView] = useInView();
+  const [activeCategory, setActiveCategory] = useState('All');
+  const { ref, inView } = useInView();
+
+  const categories = useMemo(
+    () => ['All', ...new Set(projects.map(project => project.category))],
+    []
+  );
+
+  const visibleProjects = activeCategory === 'All'
+    ? projects
+    : projects.filter(project => project.category === activeCategory);
 
   return (
-    <section id="projects" className="section-wrap">
-      <div className="section-inner">
-        <div ref={ref} className={`reveal ${inView ? 'visible' : ''}`}>
-          <span className="label">Projects</span>
-          <h2 className="heading-lg" style={{ marginBottom: 12 }}>Selected work</h2>
-          <p className="subtext" style={{ marginBottom: 48 }}>
-            Key projects delivered throughout my career — enterprise systems, integrations, and platforms.
+    <section id="projects" className="cal-section section-white" ref={ref}>
+      <div className={`cal-container ${inView ? 'reveal visible' : 'reveal'}`}>
+        <div className="text-center">
+          <span className="section-label">Portfolio</span>
+          <h2 className="section-title">Some of My Work</h2>
+          <p className="section-lead">
+            A selection of enterprise platforms, IoT systems, data tools and internal applications built
+            across different teams and industries.
           </p>
         </div>
 
-        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(300px, 1fr))', gap: 22 }}>
-          {projects.map((project, i) => (
-            <ProjectCard key={project.id} project={project} index={i} />
+        <ul className="filter-tabs" aria-label="Project categories">
+          {categories.map(category => (
+            <li key={category}>
+              <button
+                type="button"
+                className={`filter-tab ${activeCategory === category ? 'active' : ''}`}
+                onClick={() => setActiveCategory(category)}
+                aria-pressed={activeCategory === category}
+              >
+                {category}
+              </button>
+            </li>
+          ))}
+        </ul>
+
+        <div className="portfolio-grid">
+          {visibleProjects.map(project => (
+            <article className="portfolio-tile" key={project.id}>
+              <div className="portfolio-img">
+                <img src={project.image} alt={project.title} loading="lazy" />
+                <div className="portfolio-overlay">
+                  <div>
+                    <div className="overlay-icon">
+                      <svg width="32" height="32" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+                        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M21 13.255A23.931 23.931 0 0112 15c-3.183 0-6.22-.62-9-1.745M16 6V4a2 2 0 00-2-2h-4a2 2 0 00-2 2v2m4 6h.01M5 20h14a2 2 0 002-2V8a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z" />
+                      </svg>
+                    </div>
+                    <h3 className="overlay-title">{project.title}</h3>
+                    <p className="overlay-category">{project.company}</p>
+                  </div>
+                </div>
+              </div>
+
+              <div style={{ paddingTop: 14 }}>
+                <h3 style={{ fontSize: 18, fontWeight: 600, marginBottom: 6 }}>{project.title}</h3>
+                <p style={{ color: '#6c757d', fontSize: 14, lineHeight: 1.7, marginBottom: 10 }}>
+                  {project.description}
+                </p>
+                <div className="portfolio-bottom">
+                  <span className="tech-tag">{project.category}</span>
+                  {project.tech.slice(0, 4).map(tech => <span className="tech-tag" key={tech}>{tech}</span>)}
+                </div>
+              </div>
+            </article>
           ))}
         </div>
       </div>

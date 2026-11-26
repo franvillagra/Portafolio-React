@@ -14,5 +14,7 @@ export function useInView(threshold = 0.12) {
     return () => { if (el) observer.unobserve(el); };
   }, [threshold]);
 
-  return [ref, inView];
+  return { ref, inView };
 }
+
+export default useInView;
